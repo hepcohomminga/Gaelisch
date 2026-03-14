@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gaelisch – Nederlands Woordenboek</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Georgia', serif;
+      background: linear-gradient(135deg, #1a3a2a 0%, #0d2417 50%, #162d1e 100%);
+      min-height: 100vh;
+      color: #e8dcc8;
+    }
+
+    header {
+      text-align: center;
+      padding: 2.5rem 1rem 1.5rem;
+      border-bottom: 1px solid rgba(180, 140, 60, 0.3);
+    }
+
+    header h1 {
+      font-size: 2rem;
+      color: #c8a84b;
+      letter-spacing: 2px;
+      text-shadow: 0 0 20px rgba(200, 168, 75, 0.3);
+    }
+
+    header p {
+      margin-top: 0.4rem;
+      font-size: 0.85rem;
+      color: #8aab8a;
+      font-style: italic;
+    }
+
+    .ornament {
+      color: #c8a84b;
+      font-size: 1.2rem;
+      margin: 0 0.5rem;
+      opacity: 0.6;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+    }
+
+    /* Search box */
+    .search-section {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(180,140,60,0.25);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .search-label {
+      display: block;
+      font-size: 0.8rem;
+      letter-spacing: 1px;
+      color: #8aab8a;
+      text-transform: uppercase;
+      margin-bottom: 0.6rem;
+    }
+
+    .input-wrap {
+      position: relative;
+    }
+
+    #zoekInput {
+      width: 100%;
+      padding: 0.75rem 2.8rem 0.75rem 1rem;
+      font-size: 1.2rem;
+      font-family: 'Georgia', serif;
+      background: rgba(0,0,0,0.3);
+      border: 1px solid rgba(180,140,60,0.4);
+      border-radius: 8px;
+      color: #e8dcc8;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    #zoekInput:focus {
+      border-color: #c8a84b;
+      box-shadow: 0 0 0 3px rgba(200,168,75,0.15);
+    }
+
+    #zoekInput::placeholder {
+      color: rgba(232,220,200,0.3);
+      font-style: italic;
+    }
+
+    .clear-btn {
+      position: absolute;
+      right: 0.7rem;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: rgba(200,168,75,0.5);
+      font-size: 1.1rem;
+      cursor: pointer;
+      line-height: 1;
+      padding: 0.2rem;
+      display: none;
+    }
+
+    .clear-btn:hover { color: #c8a84b; }
+
+    .hint {
+      margin-top: 0.5rem;
+      font-size: 0.78rem;
+      color: rgba(138,171,138,0.7);
+      font-style: italic;
+      min-height: 1.2em;
+    }
+
+    /* Suggestions list */
+    #suggesties {
+      list-style: none;
+      margin-bottom: 1.5rem;
+    }
+
+    #suggesties li {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(180,140,60,0.2);
+      border-radius: 8px;
+      margin-bottom: 0.4rem;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+      overflow: hidden;
+    }
+
+    #suggesties li:hover {
+      background: rgba(200,168,75,0.12);
+      border-color: rgba(200,168,75,0.5);
+      transform: translateX(3px);
+    }
+
+    #suggesties li.actief {
+      background: rgba(200,168,75,0.18);
+      border-color: #c8a84b;
+    }
+
+    .woord-knop {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 0.7rem 1rem;
+      background: none;
+      border: none;
+      color: #e8dcc8;
+      font-family: 'Georgia', serif;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .woord-knop .gaelisch-tekst {
+      font-style: italic;
+      color: #d4b870;
+    }
+
+    .woord-knop .prefix-hl {
+      color: #c8a84b;
+      font-weight: bold;
+      text-decoration: underline;
+      text-decoration-color: rgba(200,168,75,0.4);
+    }
+
+    /* Translation result */
+    #resultaat {
+      display: none;
+      background: rgba(200,168,75,0.08);
+      border: 1px solid rgba(200,168,75,0.35);
+      border-radius: 12px;
+      padding: 1.4rem 1.6rem;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .resultaat-gaelisch {
+      font-size: 1.5rem;
+      font-style: italic;
+      color: #d4b870;
+      margin-bottom: 0.3rem;
+    }
+
+    .resultaat-pijl {
+      font-size: 0.85rem;
+      color: rgba(138,171,138,0.7);
+      margin-bottom: 0.3rem;
+    }
+
+    .resultaat-nl {
+      font-size: 1.3rem;
+      color: #e8dcc8;
+    }
+
+    /* Count badge */
+    .count-badge {
+      display: inline-block;
+      background: rgba(200,168,75,0.2);
+      border: 1px solid rgba(200,168,75,0.4);
+      color: #c8a84b;
+      font-size: 0.75rem;
+      padding: 0.1rem 0.5rem;
+      border-radius: 20px;
+      margin-left: 0.5rem;
+      vertical-align: middle;
+    }
+
+    .sectie-kop {
+      font-size: 0.78rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #8aab8a;
+      margin-bottom: 0.7rem;
+    }
+
+    /* Empty state */
+    .geen-resultaten {
+      text-align: center;
+      padding: 2rem;
+      color: rgba(232,220,200,0.35);
+      font-style: italic;
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem 1rem;
+      font-size: 0.75rem;
+      color: rgba(138,171,138,0.4);
+      border-top: 1px solid rgba(180,140,60,0.15);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1><span class="ornament">᚛</span>Gaelisch – Nederlands<span class="ornament">᚜</span></h1>
+  <p>Woordenboek Schots-Gaelisch</p>
+</header>
+
+<div class="container">
+
+  <div class="search-section">
+    <label class="search-label" for="zoekInput">Zoek een Gaelisch woord</label>
+    <div class="input-wrap">
+      <input id="zoekInput" type="text" placeholder="bijv. faca…" autocomplete="off" spellcheck="false">
+      <button class="clear-btn" id="clearBtn" title="Wissen">✕</button>
+    </div>
+    <div class="hint" id="hint">Typ minimaal 3 letters voor suggesties.</div>
+  </div>
+
+  <div id="suggestiesKop" class="sectie-kop" style="display:none"></div>
+  <ul id="suggesties"></ul>
+
+  <div id="resultaat">
+    <div class="resultaat-gaelisch" id="resGaelisch"></div>
+    <div class="resultaat-pijl">▼ vertaling</div>
+    <div class="resultaat-nl" id="resNl"></div>
+  </div>
+
+</div>
+
+<footer>Gebaseerd op Gaelisch – Nederlands woordenboek &nbsp;|&nbsp; 166 woorden &amp; uitdrukkingen</footer>
+
+<script>
+const WOORDENBOEK = [
+  ["a bhos","aan deze kant"],["a cheud","eerste"],["a liad","breedte"],["a nuas","naar beneden"],
+  ["a rèir","zoals"],["a theagamh","misschien"],["a-chaoidh","altijd"],["a-chum","om te"],
+  ["a-maireach","morgen"],["a-mhàin","alleen"],["a-muigh","buiten"],["a-nis","nu"],
+  ["a-nochd","vanavond"],["a-riamh","ooit"],["a-rithist","opnieuw"],["a-staigh","binnen"],
+  ["abaich","rijp"],["abaid","abdij"],["abair","zeggen"],["abhainn","rivier"],
+  ["àbhaist","gewoonte"],["àbhaisteach","gewoon"],["acaid","steek"],["ach","maar"],
+  ["achadh","veld"],["acrach","hongerig"],["acras","honger"],["ad","hoed"],
+  ["ag","twijfel"],["ag innse breug","liegen"],["agair","hunkeren"],["àgh","geluk"],
+  ["aghaidh","voorkant"],["aghann","beker"],["agus","en"],["aicheamhail","wraak"],
+  ["àicheidh","ontkennen"],["aidich","erkennen"],["aidmheil","geloof"],
+  ["facal","woord"],["faclair","woordenboek"],["factaraidh","fabriek"],["fad","lengte"],
+  ["fad na h-ùine","de hele tijd"],["fadaidh","aansteken"],["fadal","verlangen"],
+  ["fadalach","laat"],["fàg","verlaten"],["fàg slàn aig","afscheid nemen"],
+  ["fagus","dichtbij"],["faic","zien"],["faic thimcheall","rondkijken"],
+  ["faigh","krijgen"],["faigh air adhart","opschieten"],["faighnich","vragen"],
+  ["faileas","reflectie"],["fàire","horizon"],["fairge","zee"],["fairich","voelen"],
+  ["fàisg","knijpen"],["fàl","zeis"],["falamhaich","legen"],["falbh an ùine air","verlopen"],
+  ["fallus","zweet"],["falt","haar"],["famhair","reus"],["fan","blijven"],
+  ["fann","flauw"],["faobhar","rand"],["faod","mogen"],["faothaich","verlichten"],
+  ["farpuis","wedstrijd"],["farraid","informeren"],["farsaing","breed"],["farum","lawaai"],
+  ["fàs","worden"],["fàs dorcha","donker worden"],["fàs feargach le","boos worden op"],
+  ["fas nas fhearr","beter worden"],["fàs sgòthach","bewolkt worden"],["fàs tinn","ziek worden"],
+  ["fàsach","woestijn"],["fasan","mode"],["fasdaiche","werkgever"],["fasgadh","onderdak"],
+  ["fathast","nog steeds"],["fathunn","gerucht"],["feachd","menigte"],["fealla-dhà","grap"],
+  ["fear aca","een van hen"],["fear-lagha","advocaat"],["fearann","land"],
+  ["feargach","boos"],["feart","aandacht"],["feasgar","middag"],["fèile","vrijgevigheid"],
+  ["fèill","festival"],["fèineil","egoïstisch"],["feith","dienen"],["feòil","vlees"],
+  ["feòrag","eekhoorn"],["feuch","proberen"],["feuch fàileadh","ruiken"],["feum","moeten"],
+  ["feumaidh","nodig hebben"],["feumail","nuttig"],["feur","gras"],["feur-saidh","hooi"],
+  ["feusag","baard"],["fhad air falbh","ver weg"],["fhathast","nog"],["fiacail","tand"],
+  ["fiach","waarde"],["fiaclaire","tandarts"],["fial","vrijgevig"],["fiamh","tint"],
+  ["fianuis","getuige"],["fiar","krom"],["fichead","twintig"],["fìdeag","fluitje"],
+  ["figh","weven"],["fileanta","vloeiend"],["fill","vouwen"],["fìnealta","elegant"],
+  ["fìnealtachd","elegantie"],["fiolm","film"],["fìon","wijn"],["fionnsgeul","fabel"],
+  ["fìor","waar"],["fios","informatie"],["fiosraich","onderzoeken"],["fireann","mannelijk"],
+  ["fìreun","arend"],["firinn","waarheid"],["fiù is ged","zelfs als"],["fiùran","jeugd"],
+  ["flath","adellijk"],["fliuch","nat"],["fo","onder"],["fochair","nabijheid"],
+  ["foclair","vocabulaire"],["fògair","verbannen"],["fògarrach","balling"],
+  ["foghainteach","voldoende"],["foghar","herfst"],["fòghlaim","leren"],
+  ["foidhidinn","geduld"],["fòirneart","onderdrukking"],["follaiseach","openbaar"],
+  ["forc","vork"],["fortanach","gelukkig"],["fòs","nog steeds"],["fosgail","openen"],
+  ["fradharc","uitzicht"],["Fraingeach","Fransman"],["Fraingis","Frans"],["fras","bui"],
+  ["freagair","antwoorden"],["freagairt","antwoord"],["freagarrach","geschikt"],
+  ["fuachd","kou"],["fuaigh","naaien"],["fuaim","geluid"],["fuaimneachadh","uitspraak"],
+  ["fuaimnich gu ceàrr","verkeerd uitspreken"],["fuar","koud"]
+];
+
+// Normalize: remove diacritics for fuzzy matching
+function normaliseer(s) {
+  return s.toLowerCase()
+    .replace(/[àáâã]/g, 'a')
+    .replace(/[èéêë]/g, 'e')
+    .replace(/[ìíîï]/g, 'i')
+    .replace(/[òóôõ]/g, 'o')
+    .replace(/[ùúûü]/g, 'u');
+}
+
+const invoer    = document.getElementById('zoekInput');
+const clearBtn  = document.getElementById('clearBtn');
+const hint      = document.getElementById('hint');
+const lijst     = document.getElementById('suggesties');
+const kop       = document.getElementById('suggestiesKop');
+const resultaat = document.getElementById('resultaat');
+const resGael   = document.getElementById('resGaelisch');
+const resNl     = document.getElementById('resNl');
+
+let actieveIndex = -1;
+
+invoer.addEventListener('input', bijwerken);
+invoer.addEventListener('keydown', navigeer);
+
+clearBtn.addEventListener('click', () => {
+  invoer.value = '';
+  invoer.focus();
+  bijwerken();
+});
+
+function bijwerken() {
+  const tekst = invoer.value.trim();
+  clearBtn.style.display = tekst ? 'block' : 'none';
+  resultaat.style.display = 'none';
+  actieveIndex = -1;
+
+  if (tekst.length < 3) {
+    lijst.innerHTML = '';
+    kop.style.display = 'none';
+    hint.textContent = tekst.length === 0
+      ? 'Typ minimaal 3 letters voor suggesties.'
+      : `Nog ${3 - tekst.length} letter(s) nodig…`;
+    return;
+  }
+
+  const normTekst = normaliseer(tekst);
+  const gevonden = WOORDENBOEK.filter(([g]) =>
+    normaliseer(g).startsWith(normTekst)
+  );
+
+  hint.textContent = '';
+  lijst.innerHTML = '';
+
+  if (gevonden.length === 0) {
+    kop.style.display = 'none';
+    lijst.innerHTML = '<li class="geen-resultaten">Geen woorden gevonden.</li>';
+    return;
+  }
+
+  kop.style.display = 'block';
+  kop.innerHTML = `Suggesties <span class="count-badge">${gevonden.length}</span>`;
+
+  gevonden.forEach(([gaelisch, nl], i) => {
+    const li = document.createElement('li');
+    li.dataset.index = i;
+
+    const btn = document.createElement('button');
+    btn.className = 'woord-knop';
+
+    // Highlight the prefix
+    const prefixLen = tekst.length;
+    const prefixDeel = gaelisch.substring(0, prefixLen);
+    const restDeel   = gaelisch.substring(prefixLen);
+
+    btn.innerHTML = `<span class="gaelisch-tekst"><span class="prefix-hl">${escHtml(prefixDeel)}</span>${escHtml(restDeel)}</span>`;
+    btn.addEventListener('click', () => toonVertaling(gaelisch, nl, li));
+
+    li.appendChild(btn);
+    lijst.appendChild(li);
+  });
+}
+
+function toonVertaling(gaelisch, nl, liEl) {
+  // Remove active from all
+  lijst.querySelectorAll('li').forEach(l => l.classList.remove('actief'));
+  if (liEl) liEl.classList.add('actief');
+
+  resGael.textContent = gaelisch;
+  resNl.textContent   = nl;
+  resultaat.style.display = 'block';
+  resultaat.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function navigeer(e) {
+  const items = lijst.querySelectorAll('li:not(.geen-resultaten)');
+  if (!items.length) return;
+
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    actieveIndex = Math.min(actieveIndex + 1, items.length - 1);
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    actieveIndex = Math.max(actieveIndex - 1, 0);
+  } else if (e.key === 'Enter' && actieveIndex >= 0) {
+    e.preventDefault();
+    items[actieveIndex].querySelector('button').click();
+    return;
+  } else {
+    return;
+  }
+
+  items.forEach((li, i) => li.classList.toggle('actief', i === actieveIndex));
+  items[actieveIndex].scrollIntoView({ block: 'nearest' });
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+</script>
+</body>
+</html>
